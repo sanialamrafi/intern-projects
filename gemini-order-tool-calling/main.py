@@ -14,14 +14,12 @@ ORDERS = {
     "F890": {"status": "cancelled", "estimated_delivery": None},
 }
 
-
 def lookup_order_status(order_id: str) -> dict:
     """Return the status and estimated delivery date for a fake order."""
     order = ORDERS.get(order_id.upper())
     if order is None:
         return {"order_id": order_id, "found": False}
     return {"order_id": order_id.upper(), "found": True, **order}
-
 
 LOOKUP_ORDER_TOOL = {
     "type": "function",
@@ -38,7 +36,6 @@ LOOKUP_ORDER_TOOL = {
         "required": ["order_id"],
     },
 }
-
 
 def main() -> None:
     load_dotenv()
@@ -101,7 +98,6 @@ def main() -> None:
 
     print("\nFinal answer:")
     print(final_turn.output_text or "(The model returned no text.)")
-
 
 if __name__ == "__main__":
     main()
