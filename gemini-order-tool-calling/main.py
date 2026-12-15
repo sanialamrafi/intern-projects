@@ -4,7 +4,6 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
-
 ORDERS = {
     "A123": {"status": "shipped", "estimated_delivery": "2026-12-18"},
     "B456": {"status": "processing", "estimated_delivery": "2026-12-20"},
