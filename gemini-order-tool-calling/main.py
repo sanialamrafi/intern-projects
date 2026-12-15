@@ -1,11 +1,8 @@
-"""A minimal Gemini function-calling example for looking up fake orders."""
-
 import json
 import os
 
 from dotenv import load_dotenv
 from google import genai
-
 
 ORDERS = {
     "A123": {"status": "shipped", "estimated_delivery": "2026-12-18"},
@@ -15,7 +12,6 @@ ORDERS = {
     "E567": {"status": "delayed", "estimated_delivery": "2026-12-22"},
     "F890": {"status": "cancelled", "estimated_delivery": None},
 }
-
 
 def lookup_order_status(order_id: str) -> dict:
     """Return the status and estimated delivery date for a fake order."""
@@ -65,7 +61,7 @@ def main() -> None:
         ),
     )
 
-    # Show the full first response so the proposed tool call is easy to inspect.
+    # Shows that the full first response so the proposed tool call becom easy to inspect.
     print("First response (raw JSON):")
     print(json.dumps(first_turn.model_dump(mode="json"), indent=2))
 
@@ -77,7 +73,6 @@ def main() -> None:
     if not function_calls:
         raise SystemExit("The model did not request a function call.")
 
-    # One call is enough for this single-tool example.
     call = function_calls[0]
     if call.name != "lookup_order_status":
         raise SystemExit(f"Unexpected tool requested: {call.name}")
@@ -109,7 +104,6 @@ def main() -> None:
 
     print("\nFinal answer:")
     print(final_turn.output_text or "(The model returned no text.)")
-
 
 if __name__ == "__main__":
     main()
