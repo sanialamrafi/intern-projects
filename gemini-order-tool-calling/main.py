@@ -1,8 +1,11 @@
+"""A minimal Gemini function-calling example for looking up fake orders."""
+
 import json
 import os
 
 from dotenv import load_dotenv
 from google import genai
+
 
 ORDERS = {
     "A123": {"status": "shipped", "estimated_delivery": "2026-12-18"},
@@ -13,12 +16,14 @@ ORDERS = {
     "F890": {"status": "cancelled", "estimated_delivery": None},
 }
 
+
 def lookup_order_status(order_id: str) -> dict:
     """Return the status and estimated delivery date for a fake order."""
     order = ORDERS.get(order_id.upper())
     if order is None:
         return {"order_id": order_id, "found": False}
     return {"order_id": order_id.upper(), "found": True, **order}
+
 
 LOOKUP_ORDER_TOOL = {
     "type": "function",
@@ -36,6 +41,7 @@ LOOKUP_ORDER_TOOL = {
     },
 }
 
+
 def main() -> None:
     load_dotenv()
     if not os.getenv("GEMINI_API_KEY"):
@@ -44,9 +50,10 @@ def main() -> None:
         )
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    question = input("Ask about an order ID (for example, A123): ").strip()
-    if not question:
+    order_id = input("Order ID: ").strip()
+    if not order_id:
         raise SystemExit("Enter an order ID to continue.")
+    question = f"What's the status of order {order_id}?"
 
     first_turn = client.interactions.create(
         model="gemini-3.5-flash-lite",
@@ -58,7 +65,7 @@ def main() -> None:
         ),
     )
 
-    # Shows the full first response so that the proposed tool call becomes easy to inspect.
+    # Show the full first response so the proposed tool call is easy to inspect.
     print("First response (raw JSON):")
     print(json.dumps(first_turn.model_dump(mode="json"), indent=2))
 
@@ -70,12 +77,17 @@ def main() -> None:
     if not function_calls:
         raise SystemExit("The model did not request a function call.")
 
-    # This example defines one tool. Dispatch the call locally, then return its result.
+    # One call is enough for this single-tool example.
     call = function_calls[0]
     if call.name != "lookup_order_status":
         raise SystemExit(f"Unexpected tool requested: {call.name}")
 
-    order_data = lookup_order_status(call.arguments["order_id"])
+    order_id = (call.arguments or {}).get("order_id", "")
+    order_data = (
+        lookup_order_status(order_id)
+        if order_id
+        else {"found": False, "error": "no order_id"}
+    )
     print(f"\nRunning {call.name}({call.arguments!r})")
     print(f"Tool result: {json.dumps(order_data)}")
 
@@ -97,6 +109,7 @@ def main() -> None:
 
     print("\nFinal answer:")
     print(final_turn.output_text or "(The model returned no text.)")
+
 
 if __name__ == "__main__":
     main()
