@@ -1,5 +1,3 @@
-"""A minimal Gemini function-calling example for looking up fake orders."""
-
 import json
 import os
 
@@ -64,7 +62,7 @@ def main() -> None:
         ),
     )
 
-    # Show the full first response so the proposed tool call is easy to inspect.
+    # Shows the full first response so that the proposed tool call becomes easy to inspect.
     print("First response (raw JSON):")
     print(json.dumps(first_turn.model_dump(mode="json"), indent=2))
 
